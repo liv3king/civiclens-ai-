@@ -9,7 +9,7 @@ import { useCivic } from '@/context/CivicContext';
 
 export default function CitizenPortalView() {
   const [subTab, setSubTab] = useState<'submit' | 'track'>('submit');
-  const { kpis, recentSubmittedTicket } = useCivic();
+  const { kpis, recentSubmittedTicket, currentUser, openAuthModal } = useCivic();
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto px-4 sm:px-6 py-6">
@@ -61,6 +61,46 @@ export default function CitizenPortalView() {
           </motion.button>
         </div>
       </div>
+
+      {/* Citizen Identity Status Bar */}
+      {currentUser ? (
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5">
+            <img
+              src={currentUser.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100'}
+              alt={currentUser.name}
+              className="w-7 h-7 rounded-lg object-cover border border-cyan-400/30"
+            />
+            <div>
+              <div className="flex items-center gap-1.5 font-bold text-white">
+                <span>{currentUser.name}</span>
+                <span className="text-[10px] font-mono text-cyan-300 bg-cyan-950/60 px-1.5 py-0.2 rounded border border-cyan-400/30">
+                  {currentUser.badgeId || 'Verified Citizen'}
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400">{currentUser.ward || 'Indiranagar, Bengaluru'}</span>
+            </div>
+          </div>
+          <button
+            onClick={() => openAuthModal('citizen')}
+            className="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 underline cursor-pointer"
+          >
+            Switch Citizen Profile
+          </button>
+        </div>
+      ) : (
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between gap-3 text-xs">
+          <span className="text-slate-300">
+            Submit grievances as Guest or sign in for automated SMS/Email photo verification.
+          </span>
+          <button
+            onClick={() => openAuthModal('citizen')}
+            className="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0"
+          >
+            Sign In / Register
+          </button>
+        </div>
+      )}
 
       {/* Main View Area */}
       {subTab === 'submit' ? (

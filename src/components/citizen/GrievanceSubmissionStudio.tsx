@@ -39,14 +39,22 @@ interface SubmissionStudioProps {
 }
 
 export default function GrievanceSubmissionStudio({ onSuccessViewTracker }: SubmissionStudioProps) {
-  const { complaints, addComplaint, upvoteComplaint, setRecentSubmittedTicket } = useCivic();
+  const { complaints, addComplaint, upvoteComplaint, setRecentSubmittedTicket, currentUser, openAuthModal } = useCivic();
 
   // Form State
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [citizenName, setCitizenName] = useState('Ankit Sharma');
-  const [citizenPhone, setCitizenPhone] = useState('+91 98450 88214');
-  const [citizenEmail, setCitizenEmail] = useState('ankit.sharma@gmail.com');
+  const [citizenName, setCitizenName] = useState(currentUser?.name || 'Priya Sharma');
+  const [citizenPhone, setCitizenPhone] = useState(currentUser?.phone || '+91 98450 88214');
+  const [citizenEmail, setCitizenEmail] = useState(currentUser?.email || 'priya.sharma@gmail.com');
+
+  useEffect(() => {
+    if (currentUser) {
+      setCitizenName(currentUser.name);
+      if (currentUser.email) setCitizenEmail(currentUser.email);
+      if (currentUser.phone) setCitizenPhone(currentUser.phone);
+    }
+  }, [currentUser]);
   const [imageUrl, setImageUrl] = useState<string>('');
   const [imageFilePreview, setImageFilePreview] = useState<string | null>(null);
 
@@ -527,9 +535,25 @@ export default function GrievanceSubmissionStudio({ onSuccessViewTracker }: Subm
                     <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#00F5A0]" />
                     <span>Citizen Verification &amp; Resolution Proof Gateway</span>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-[#00F5A0] bg-emerald-500/15 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                    SMS &amp; Email Proof Active
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {currentUser ? (
+                      <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-400/30 flex items-center gap-1">
+                        <ShieldCheck className="w-3 h-3 text-cyan-400" />
+                        <span>Verified: {currentUser.name}</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal('citizen')}
+                        className="text-[10px] font-mono text-cyan-400 hover:underline cursor-pointer"
+                      >
+                        Sign in to auto-fill
+                      </button>
+                    )}
+                    <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-[#00F5A0] bg-emerald-500/15 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                      SMS &amp; Email Proof Active
+                    </span>
+                  </div>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   Upon task completion, the remediation authority will dispatch official photographic proof of fixation directly to your mobile &amp; email.

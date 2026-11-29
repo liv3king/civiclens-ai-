@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldAlert,
   Users,
@@ -12,15 +12,44 @@ import {
   ExternalLink,
   Sun,
   Moon,
+  LogIn,
+  LogOut,
+  ChevronDown,
+  UserCheck,
+  RefreshCw,
+  Building2,
 } from 'lucide-react';
 import { useCivic } from '@/context/CivicContext';
 import { APP_CONFIG } from '@/config/appConfig';
 import CivicLensLogo from './CivicLensLogo';
+import LoginPortalModal from './LoginPortalModal';
 
 export default function AppNavbar() {
-  const { activeTab, setActiveTab, kpis, theme, toggleTheme } = useCivic();
+  const {
+    activeTab,
+    setActiveTab,
+    kpis,
+    theme,
+    toggleTheme,
+    currentUser,
+    openAuthModal,
+    logout,
+    switchUserRole,
+  } = useCivic();
   const [currentTime, setCurrentTime] = useState('');
   const [infoOpen, setInfoOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const updateTime = () => {
@@ -115,6 +144,134 @@ export default function AppNavbar() {
               </div>
             </div>
 
+            {/* User Auth Profile Dropdown / Sign-In Trigger */}
+            {currentUser ? (
+              <div className="relative shrink-0" ref={menuRef}>
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 hover:border-cyan-400/50 transition cursor-pointer shadow-sm"
+                  title="Manage Identity & Roles"
+                >
+                  <div className="relative">
+                    <img
+                      src={currentUser.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100'}
+                      alt={currentUser.name}
+                      className="w-6 h-6 rounded-lg object-cover border border-white/20"
+                    />
+                    <span
+                      className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ${
+                        currentUser.role === 'authority' ? 'bg-amber-400' : 'bg-cyan-400'
+                      }`}
+                    />
+                  </div>
+                  <div className="hidden md:flex flex-col text-left">
+                    <span className="text-xs font-bold text-white leading-none truncate max-w-[100px]">
+                      {currentUser.name.split(' ')[0]}
+                    </span>
+                    <span
+                      className={`text-[9px] font-mono uppercase font-bold leading-none mt-0.5 ${
+                        currentUser.role === 'authority' ? 'text-amber-400' : 'text-cyan-400'
+                      }`}
+                    >
+                      {currentUser.role}
+                    </span>
+                  </div>
+                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                </button>
+
+                {/* User Dropdown Menu */}
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95, y: 5 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: 5 }}
+                      className="absolute right-0 mt-2 w-64 bg-[#090D16] border border-cyan-500/30 rounded-2xl shadow-2xl p-3 z-50 text-white space-y-2 backdrop-blur-xl"
+                    >
+                      {/* User Details */}
+                      <div className="p-2.5 rounded-xl bg-slate-900/80 border border-white/5 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-white">{currentUser.name}</span>
+                          <span
+                            className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold uppercase ${
+                              currentUser.role === 'authority'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                            }`}
+                          >
+                            {currentUser.role}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 truncate">{currentUser.email}</div>
+                        {currentUser.badgeId && (
+                          <div className="text-[10px] text-slate-400 font-mono flex items-center gap-1">
+                            <span>Badge:</span>
+                            <span className="text-cyan-300 font-bold">{currentUser.badgeId}</span>
+                          </div>
+                        )}
+                        {currentUser.department && (
+                          <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                            <span>Dept:</span>
+                            <span className="text-amber-300 truncate font-semibold">{currentUser.department}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Quick Actions */}
+                      <div className="space-y-1 text-xs">
+                        <button
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            openAuthModal();
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer transition"
+                        >
+                          <UserCheck className="w-3.5 h-3.5 text-cyan-400" />
+                          <span>Switch Persona / Login</span>
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            switchUserRole(currentUser.role === 'citizen' ? 'authority' : 'citizen');
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer transition"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>
+                            Switch to {currentUser.role === 'citizen' ? 'Authority Officer' : 'Citizen'}
+                          </span>
+                        </button>
+
+                        <div className="border-t border-white/5 my-1" />
+
+                        <button
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            logout();
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 flex items-center gap-2 cursor-pointer transition"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => openAuthModal()}
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.3)] shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In</span>
+              </motion.button>
+            )}
+
             {/* Theme Switcher: Cool White / Obsidian */}
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -146,6 +303,9 @@ export default function AppNavbar() {
           </div>
         </div>
       </header>
+
+      {/* Global Role-Based Login & Identity Verification Modal */}
+      <LoginPortalModal />
 
       {/* Info Architecture Modal */}
       {infoOpen && (

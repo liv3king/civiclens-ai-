@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Complaint, ComplaintCategory, ComplaintStatus, KpiStats, PriorityLevel } from '@/types';
+import { Complaint, ComplaintCategory, ComplaintStatus, KpiStats, PriorityLevel, CivicUser, UserRole } from '@/types';
 import { SEED_COMPLAINTS } from '@/data/seedComplaints';
+import { DEMO_PERSONAS } from '@/data/authPersonas';
 import { APP_CONFIG } from '@/config/appConfig';
 import { getResolutionProofImage } from '@/lib/imageFallback';
 
@@ -13,6 +14,33 @@ interface CivicContextType {
   selectedComplaintId: string | null;
   setSelectedComplaintId: (id: string | null) => void;
   selectedComplaint: Complaint | null;
+
+  // Authentication & Identity
+  currentUser: CivicUser | null;
+  isAuthenticated: boolean;
+  isAuthModalOpen: boolean;
+  authModalInitialRole: UserRole;
+  openAuthModal: (role?: UserRole) => void;
+  closeAuthModal: () => void;
+  loginWithPersona: (personaId: string) => void;
+  loginWithCredentials: (params: {
+    email: string;
+    password: string;
+    role: UserRole;
+    name?: string;
+    department?: string;
+    badgeId?: string;
+  }) => { success: boolean; error?: string };
+  loginWithOtp: (phone: string, otp: string) => { success: boolean; error?: string };
+  registerCitizen: (data: {
+    name: string;
+    email: string;
+    phone: string;
+    ward: string;
+    password: string;
+  }) => { success: boolean; error?: string };
+  logout: () => void;
+  switchUserRole: (role: UserRole) => void;
 
   // Filters & Map controls
   searchQuery: string;
@@ -60,6 +88,11 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
   const [activeTab, setActiveTab] = useState<'citizen' | 'authority'>('citizen');
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(null);
 
+  // Authentication & Identity State
+  const [currentUser, setCurrentUser] = useState<CivicUser | null>(DEMO_PERSONAS[0]);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalInitialRole, setAuthModalInitialRole] = useState<UserRole>('citizen');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
@@ -67,6 +100,176 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
   const [heatmapActive, setHeatmapActive] = useState(false);
   const [recentSubmittedTicket, setRecentSubmittedTicket] = useState<Complaint | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  // Load User from LocalStorage on mount
+  useEffect(() => {
+    try {
+      const storedUser = localStorage.getItem('civiclens_auth_user');
+      if (storedUser) {
+        const parsed = JSON.parse(storedUser);
+        if (parsed && parsed.id) {
+          setCurrentUser(parsed);
+          return;
+        }
+      }
+    } catch (e) {}
+    setCurrentUser(DEMO_PERSONAS[0]);
+  }, []);
+
+  const openAuthModal = (role: UserRole = 'citizen') => {
+    setAuthModalInitialRole(role);
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+  };
+
+  const loginWithPersona = (personaId: string) => {
+    const persona = DEMO_PERSONAS.find((p) => p.id === personaId) || DEMO_PERSONAS[0];
+    setCurrentUser(persona);
+    try {
+      localStorage.setItem('civiclens_auth_user', JSON.stringify(persona));
+    } catch (e) {}
+    if (persona.role === 'authority') {
+      setActiveTab('authority');
+    } else {
+      setActiveTab('citizen');
+    }
+    setIsAuthModalOpen(false);
+  };
+
+  const loginWithCredentials = ({
+    email,
+    password,
+    role,
+    name,
+    department,
+    badgeId,
+  }: {
+    email: string;
+    password: string;
+    role: UserRole;
+    name?: string;
+    department?: string;
+    badgeId?: string;
+  }) => {
+    if (!email || !password) {
+      return { success: false, error: 'Please enter both email and password.' };
+    }
+    const derivedName =
+      name ||
+      email
+        .split('@')[0]
+        .replace(/[._-]/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const newUser: CivicUser = {
+      id: `usr-${Date.now()}`,
+      name: derivedName,
+      email,
+      role,
+      department: role === 'authority' ? department || 'General Municipal Affairs' : undefined,
+      badgeId: role === 'authority' ? badgeId || `OFF-${Math.floor(1000 + Math.random() * 9000)}` : undefined,
+      ward: role === 'citizen' ? 'Ward 114 - Indiranagar, Bengaluru' : undefined,
+      isVerified: true,
+      avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(derivedName)}`,
+    };
+    setCurrentUser(newUser);
+    try {
+      localStorage.setItem('civiclens_auth_user', JSON.stringify(newUser));
+    } catch (e) {}
+    if (role === 'authority') {
+      setActiveTab('authority');
+    } else {
+      setActiveTab('citizen');
+    }
+    setIsAuthModalOpen(false);
+    return { success: true };
+  };
+
+  const loginWithOtp = (phone: string, otp: string) => {
+    if (!phone || phone.replace(/\D/g, '').length < 10) {
+      return { success: false, error: 'Please provide a valid 10-digit mobile number.' };
+    }
+    if (!otp || otp.length < 4) {
+      return { success: false, error: 'Please enter the verification code.' };
+    }
+    const digits = phone.replace(/\D/g, '').slice(-10);
+    const matchedPersona = DEMO_PERSONAS.find((p) => p.phone?.replace(/\D/g, '').endsWith(digits));
+    const userToSet: CivicUser = matchedPersona || {
+      id: `citizen-otp-${Date.now()}`,
+      name: `Citizen ${digits.slice(-4)}`,
+      email: `citizen.${digits.slice(-4)}@digilocker.gov.in`,
+      phone: phone.startsWith('+') ? phone : `+91 ${digits}`,
+      role: 'citizen',
+      ward: 'Ward 114 - Indiranagar, Bengaluru',
+      badgeId: `CIT-${digits.slice(-4)}`,
+      isVerified: true,
+      avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${digits}`,
+    };
+    setCurrentUser(userToSet);
+    try {
+      localStorage.setItem('civiclens_auth_user', JSON.stringify(userToSet));
+    } catch (e) {}
+    setActiveTab('citizen');
+    setIsAuthModalOpen(false);
+    return { success: true };
+  };
+
+  const registerCitizen = (data: {
+    name: string;
+    email: string;
+    phone: string;
+    ward: string;
+    password: string;
+  }) => {
+    if (!data.name || !data.email || !data.phone || !data.password) {
+      return { success: false, error: 'All fields are required.' };
+    }
+    const newUser: CivicUser = {
+      id: `citizen-reg-${Date.now()}`,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      role: 'citizen',
+      ward: data.ward || 'Ward 114 - Indiranagar, Bengaluru',
+      badgeId: `CIT-${Math.floor(1000 + Math.random() * 9000)}`,
+      isVerified: true,
+      avatarUrl: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(data.name)}`,
+    };
+    setCurrentUser(newUser);
+    try {
+      localStorage.setItem('civiclens_auth_user', JSON.stringify(newUser));
+    } catch (e) {}
+    setActiveTab('citizen');
+    setIsAuthModalOpen(false);
+    return { success: true };
+  };
+
+  const logout = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem('civiclens_auth_user');
+    } catch (e) {}
+  };
+
+  const switchUserRole = (role: UserRole) => {
+    if (role === 'authority') {
+      const officer = DEMO_PERSONAS.find((p) => p.role === 'authority') || DEMO_PERSONAS[1];
+      setCurrentUser(officer);
+      try {
+        localStorage.setItem('civiclens_auth_user', JSON.stringify(officer));
+      } catch (e) {}
+      setActiveTab('authority');
+    } else {
+      const citizen = DEMO_PERSONAS.find((p) => p.role === 'citizen') || DEMO_PERSONAS[0];
+      setCurrentUser(citizen);
+      try {
+        localStorage.setItem('civiclens_auth_user', JSON.stringify(citizen));
+      } catch (e) {}
+      setActiveTab('citizen');
+    }
+  };
 
   // Sync theme with document element and localStorage
   useEffect(() => {
@@ -247,7 +450,10 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
                 note: isResolved
                   ? `${note || 'Official remediation signed off.'} Photographic proof of fixation dispatched to citizen via SMS (${item.citizenPhone || '+91 98450 88214'}) and Email (${item.citizenEmail || 'citizen.alert@gov.in'}).`
                   : note || `Status transitioned to ${status} by Authority Controller.`,
-                actor: 'Smart City Operations Command',
+                actor:
+                  currentUser?.role === 'authority'
+                    ? `${currentUser.name} (${currentUser.badgeId || 'Command'})`
+                    : 'Smart City Operations Command',
               },
             ],
           };
@@ -376,6 +582,18 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
         resetToDefaultSeed,
         recentSubmittedTicket,
         setRecentSubmittedTicket,
+        currentUser,
+        isAuthenticated: !!currentUser,
+        isAuthModalOpen,
+        authModalInitialRole,
+        openAuthModal,
+        closeAuthModal,
+        loginWithPersona,
+        loginWithCredentials,
+        loginWithOtp,
+        registerCitizen,
+        logout,
+        switchUserRole,
         kpis,
         theme,
         setTheme,
