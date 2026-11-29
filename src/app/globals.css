@@ -1,26 +1,436 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F0F4F8;
+  --foreground: #0F172A;
+  --watermelon-pink: #FF3B69;
+  --watermelon-melon: #00F5A0;
+  --watermelon-rind: #059669;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.dark {
+  --background: #070B14;
+  --foreground: #F8FAFC;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* =========================================================
+   COOL WHITE THEME STYLING (.light)
+   ========================================================= */
+html.light body {
+  background: radial-gradient(circle at 50% -10%, #FFFFFF 0%, #F0F4F8 45%, #E2E8F0 100%) !important;
+  color: #0F172A !important;
+}
+
+html.light .bg-dot-grid {
+  background-image: radial-gradient(rgba(30, 41, 59, 0.09) 1.2px, transparent 1.2px) !important;
+  background-size: 24px 24px;
+}
+
+/* Ambient Watermelon Aurora on Cool White */
+html.light .watermelon-aurora-pink {
+  background: radial-gradient(circle, rgba(255, 59, 105, 0.12) 0%, rgba(255, 59, 105, 0) 70%) !important;
+}
+
+html.light .watermelon-aurora-green {
+  background: radial-gradient(circle, rgba(0, 245, 160, 0.10) 0%, rgba(0, 245, 160, 0) 70%) !important;
+}
+
+/* Frosted Icy White Glass Cards in Light Mode */
+html.light .bg-\[\#0F172A\]\/90,
+html.light .bg-\[\#0F172A\],
+html.light .bg-\[\#090D16\],
+html.light .bg-\[\#0B1120\],
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-900,
+html.light .bg-slate-950\/90,
+html.light .bg-slate-950\/80,
+html.light .bg-slate-950\/70,
+html.light .bg-slate-950 {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(203, 213, 225, 0.8) !important;
+  color: #0F172A !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+  backdrop-filter: blur(20px);
+}
+
+/* Header in Cool White */
+html.light header {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-bottom-color: rgba(203, 213, 225, 0.85) !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Text adaptations in Cool White */
+html.light h1,
+html.light h2,
+html.light h3,
+html.light .text-white {
+  color: #0F172A !important;
+}
+
+html.light p.text-slate-300,
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #64748B !important;
+}
+
+/* Inputs & Textareas in Cool White */
+html.light input,
+html.light textarea,
+html.light select {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+html.light input:focus,
+html.light textarea:focus,
+html.light select:focus {
+  border-color: #0284C7 !important;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
+}
+
+/* Presets & Inner Cards */
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/50,
+html.light .bg-slate-900\/40 {
+  background-color: rgba(241, 245, 249, 0.85) !important;
+  border-color: rgba(203, 213, 225, 0.7) !important;
+}
+
+/* Light mode table row and cell contrast */
+html.light table tbody tr:hover {
+  background-color: rgba(241, 245, 249, 0.75) !important;
+}
+html.light td .text-slate-200 {
+  color: #0F172A !important;
+}
+
+/* Light mode crisp cartography */
+html.light .dark-map-tiles .leaflet-tile {
+  filter: contrast(1.04) saturate(1.1) brightness(0.98) !important;
+}
+
+html.light .custom-dark-popup .leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 15px 30px rgba(15, 23, 42, 0.15) !important;
+}
+
+html.light .custom-dark-popup .leaflet-popup-tip {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+/* Buttons retain vibrant contrast */
+html.light .btn-tactile-3d span,
+html.light .btn-tactile-3d svg,
+html.light .bg-gradient-to-r span,
+html.light .bg-cyan-400 span,
+html.light .bg-cyan-500 span {
+  color: #020617 !important;
+}
+
+/* =========================================================
+   DARK THEME STYLING (.dark)
+   ========================================================= */
+html.dark body {
+  background-color: #070B14 !important;
+  color: #F8FAFC !important;
+}
+
+html.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) !important;
+  background-size: 24px 24px;
+}
+
+html.dark .dark-map-tiles .leaflet-tile {
+  filter: brightness(0.6) invert(1) contrast(2.8) hue-rotate(200deg) saturate(0.35) brightness(0.75) !important;
+}
+
+/* Watermelon Ambient Aurora Orbs */
+.watermelon-aurora-pink {
+  background: radial-gradient(circle, rgba(255, 59, 105, 0.18) 0%, rgba(255, 59, 105, 0) 70%);
+  animation: floatSlow 12s ease-in-out infinite alternate;
+}
+
+.watermelon-aurora-green {
+  background: radial-gradient(circle, rgba(0, 245, 160, 0.15) 0%, rgba(0, 245, 160, 0) 70%);
+  animation: floatSlowReverse 14s ease-in-out infinite alternate;
+}
+
+@keyframes floatSlow {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.15); }
+  100% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+@keyframes floatSlowReverse {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(-50px, 30px) scale(1.1); }
+  100% { transform: translate(30px, -20px) scale(0.9); }
+}
+
+/* Watermelon Neon Border Beam */
+.border-beam-watermelon {
+  position: relative;
+  box-shadow: 0 0 35px rgba(255, 59, 105, 0.15), 0 0 20px rgba(0, 245, 160, 0.1);
+}
+.border-beam-watermelon::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(90deg, #FF3B69, #00F5A0, #FF3B69);
+  background-size: 200% 100%;
+  animation: beamMove 3.5s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes beamMove {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
+/* Watermelon Equalizer Voice Bars */
+@keyframes barDance {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+
+.animate-eq-1 { animation: barDance 0.6s ease-in-out infinite; }
+.animate-eq-2 { animation: barDance 0.5s ease-in-out infinite 0.15s; }
+.animate-eq-3 { animation: barDance 0.7s ease-in-out infinite 0.3s; }
+.animate-eq-4 { animation: barDance 0.55s ease-in-out infinite 0.1s; }
+
+/* Voice-to-Text Mic Button Styling (Cool White & Obsidian Dark) */
+.voice-mic-btn {
+  background-color: rgba(30, 41, 59, 0.85);
+  color: #F1F5F9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.2s ease;
+}
+.voice-mic-btn:hover {
+  background-color: rgba(51, 65, 85, 0.95);
+  border-color: rgba(0, 245, 160, 0.5);
+}
+
+.voice-mic-label {
+  color: #F8FAFC !important;
+  font-weight: 600;
+}
+.voice-mic-icon {
+  color: #00F5A0 !important;
+}
+.voice-mic-dot {
+  background-color: #00F5A0 !important;
+}
+
+html.light .voice-mic-btn {
+  background-color: #F1F5F9 !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+html.light .voice-mic-btn:hover {
+  background-color: #E2E8F0 !important;
+  border-color: #059669 !important;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15) !important;
+}
+
+html.light .voice-mic-label {
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+html.light .voice-mic-icon {
+  color: #059669 !important;
+}
+html.light .voice-mic-dot {
+  background-color: #059669 !important;
+}
+
+/* Active Recording State */
+.voice-mic-btn.is-recording,
+html.light .voice-mic-btn.is-recording {
+  background: linear-gradient(135deg, #FF3B69 0%, #E11D48 100%) !important;
+  border-color: #FF3B69 !important;
+  box-shadow: 0 0 20px rgba(255, 59, 105, 0.45) !important;
+}
+.voice-mic-btn.is-recording .voice-mic-label,
+html.light .voice-mic-btn.is-recording .voice-mic-label {
+  color: #FFFFFF !important;
+}
+
+/* Tactile 3D Action Buttons */
+.btn-tactile-3d {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 25px rgba(255, 59, 105, 0.35);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+}
+.btn-tactile-3d:active {
+  transform: translateY(2.5px) scale(0.985) !important;
+  box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 59, 105, 0.25) !important;
+}
+
+.btn-tactile-cyan {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 240, 255, 0.3);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+}
+.btn-tactile-cyan:active {
+  transform: translateY(2.5px) scale(0.985) !important;
+  box-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 240, 255, 0.2) !important;
+}
+
+/* Button Shimmer Scan */
+@keyframes buttonShimmer {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  50%, 100% { transform: translateX(250%) skewX(-20deg); }
+}
+.btn-shimmer-sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: buttonShimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Header Sonar Pulse Rings */
+@keyframes sonarPulseRing {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  50% { transform: scale(2.2); opacity: 0.25; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+.sonar-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid #00F5A0;
+  animation: sonarPulseRing 2.4s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  pointer-events: none;
+}
+.sonar-ring-delay {
+  animation-delay: 1.2s;
+}
+
+/* Geospatial 500m Radar Concentric Wave & Sweep */
+@keyframes radarSweepAngle {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.radar-sweep-beam {
+  position: absolute;
+  inset: -12px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(0, 240, 255, 0.3) 0deg, transparent 65deg, transparent 360deg);
+  animation: radarSweepAngle 4.5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes radarWaveExpand {
+  0% { transform: scale(0.7); opacity: 0.85; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.radar-pulse-wave {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(0, 240, 255, 0.65);
+  animation: radarWaveExpand 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Leaflet Container */
+.leaflet-container {
+  background: var(--background) !important;
+  font-family: inherit !important;
+}
+
+.custom-dark-popup .leaflet-popup-content-wrapper {
+  background: #090D16 !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.6) !important;
+  padding: 2px !important;
+}
+
+.custom-dark-popup .leaflet-popup-tip {
+  background: #090D16 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.custom-dark-popup .leaflet-popup-content {
+  margin: 8px 10px !important;
+  line-height: 1.4 !important;
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748B;
+}
+
+/* Accessibility: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tilt-container {
+    perspective: none !important;
+  }
+  .tilt-container > div {
+    transform: none !important;
+  }
+  .sonar-ring,
+  .radar-sweep-beam,
+  .radar-pulse-wave,
+  .btn-shimmer-sweep,
+  .border-beam-watermelon::before,
+  .watermelon-aurora-pink,
+  .watermelon-aurora-green {
+    animation: none !important;
+    display: none !important;
+  }
 }
