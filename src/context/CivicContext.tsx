@@ -304,14 +304,14 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  // Initialize from localStorage or seed
+  // Initialize from Database API or localStorage or seed
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const hydrated = parsed.map((c: Complaint) => ({
+    async function loadData() {
+      try {
+        const res = await fetch('/api/complaints');
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const hydrated = json.data.map((c: Complaint) => ({
             ...c,
             citizenEmail:
               c.citizenEmail ||
@@ -321,12 +321,34 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
           setIsLoaded(true);
           return;
         }
+      } catch (err) {
+        console.warn('Could not fetch from database API, trying localStorage:', err);
       }
-    } catch (e) {
-      console.warn('Could not read from localStorage, using seed data:', e);
+
+      try {
+        const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const hydrated = parsed.map((c: Complaint) => ({
+              ...c,
+              citizenEmail:
+                c.citizenEmail ||
+                `${(c.citizenName || 'citizen').toLowerCase().replace(/[^a-z0-9]/g, '.')}@gmail.com`,
+            }));
+            setComplaints(hydrated);
+            setIsLoaded(true);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read from localStorage, using seed data:', e);
+      }
+      setComplaints(SEED_COMPLAINTS);
+      setIsLoaded(true);
     }
-    setComplaints(SEED_COMPLAINTS);
-    setIsLoaded(true);
+
+    loadData();
   }, []);
 
   // Save to localStorage
@@ -375,10 +397,25 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
 
     setComplaints((prev) => [newTicket, ...prev]);
     setRecentSubmittedTicket(newTicket);
+
+    // Persist to Database API
+    fetch('/api/complaints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }).catch((err) => console.warn('Could not sync complaint with database:', err));
+
     return newTicket;
   };
 
   const upvoteComplaint = (id: string) => {
+    // Persist to Database API
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upvote' }),
+    }).catch((err) => console.warn('Could not sync upvote with database:', err));
+
     setComplaints((prev) =>
       prev.map((item) => {
         if (item.id === id) {
@@ -461,6 +498,22 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
         return item;
       })
     );
+
+    // Persist to Database API
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'status',
+        status,
+        note,
+        proofUrl,
+        actor:
+          currentUser?.role === 'authority'
+            ? `${currentUser.name} (${currentUser.badgeId || 'Command'})`
+            : 'Smart City Operations Command',
+      }),
+    }).catch((err) => console.warn('Could not sync status with database:', err));
   };
 
   const reassignDepartment = (id: string, newDept: string, note?: string) => {

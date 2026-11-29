@@ -1,0 +1,79 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  role        String   @default("citizen")
+  avatarUrl   String?
+  department  String?
+  badgeId     String?
+  ward        String?
+  isVerified  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Complaint {
+  id                 String         @id
+  title              String
+  description        String
+  category           String
+  priority           String         @default("Medium")
+  severityScore      Int            @default(50)
+  status             String         @default("Pending")
+  department         String
+  lat                Float
+  lng                Float
+  address            String
+  landmark           String?
+  imageUrl           String
+  supportCount       Int            @default(1)
+  citizenName        String?
+  citizenPhone       String?
+  citizenEmail       String?
+  resolutionNotes    String?
+  resolutionProofUrl String?
+  notificationSent   Boolean        @default(false)
+  resolvedAt         DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  aiAnalysis         AiAnalysis?
+  timeline           TimelineItem[]
+}
+
+model AiAnalysis {
+  id                       String     @id @default(cuid())
+  complaintId              String     @unique
+  complaint                Complaint  @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  category                 String
+  priority                 String
+  severityScore            Int
+  confidence               Int
+  reasoning                String
+  detectedIssues           String
+  recommendedDepartment    String
+  estimatedResolutionHours Int
+  createdAt                DateTime   @default(now())
+}
+
+model TimelineItem {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  status      String
+  title       String
+  timestamp   String
+  note        String
+  actor       String
+  createdAt   DateTime  @default(now())
+}
