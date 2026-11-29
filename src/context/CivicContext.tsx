@@ -181,7 +181,7 @@ export function CivicProvider({ children }: { children: React.ReactNode }) {
         if (item.id === id) {
           const newCount = item.supportCount + 1;
           // Auto-escalate severity & priority if upvotes are high
-          let newScore = Math.min(100, item.severityScore + 3);
+          const newScore = Math.min(100, item.severityScore + 3);
           let newPriority = item.priority;
           if (newScore >= 80) newPriority = 'Critical';
           else if (newScore >= 60) newPriority = 'High';

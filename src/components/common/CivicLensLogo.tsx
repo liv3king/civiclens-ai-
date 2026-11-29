@@ -20,19 +20,36 @@ export default function CivicLensLogo({
     lg: 'w-12 h-12',
   };
 
+  const pixelDimensions = {
+    sm: 28,
+    md: 36,
+    lg: 48,
+  };
+
+  const dim = pixelDimensions[size];
+
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
       {/* Aesthetic Futuristic Aperture Lens Icon */}
-      <div className={`relative ${iconSizes[size]} flex items-center justify-center shrink-0 group`}>
+      <div 
+        className={`relative ${iconSizes[size]} flex items-center justify-center shrink-0 group`}
+        style={{ width: `${dim}px`, height: `${dim}px`, minWidth: `${dim}px`, minHeight: `${dim}px` }}
+      >
         {/* Outer ambient glow */}
         <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500 via-blue-500 to-indigo-500 rounded-xl blur-md opacity-60 group-hover:opacity-90 transition duration-500 animate-pulse"></div>
 
         {/* Outer squircle container */}
-        <div className="relative w-full h-full bg-[#070B14] rounded-xl border border-cyan-400/40 p-1.5 flex items-center justify-center shadow-[inset_0_0_12px_rgba(0,240,255,0.25)]">
+        <div 
+          className="relative w-full h-full bg-[#070B14] rounded-xl border border-cyan-400/40 p-1.5 flex items-center justify-center shadow-[inset_0_0_12px_rgba(0,240,255,0.25)]"
+          style={{ width: `${dim}px`, height: `${dim}px`, minWidth: `${dim}px`, minHeight: `${dim}px` }}
+        >
           {/* Cyberpunk Optical Iris SVG */}
           <svg
             viewBox="0 0 100 100"
+            width={dim}
+            height={dim}
             className="w-full h-full overflow-visible"
+            style={{ maxWidth: `${dim}px`, maxHeight: `${dim}px` }}
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
